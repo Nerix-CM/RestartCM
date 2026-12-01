@@ -1,0 +1,125 @@
+# ============================================================
+#  RestartCM 1.1 — настройки бэкенда (Spigot / Paper / Bukkit)
+#  Автор: _Nerix
+#
+#  Цвета:        &c &l &7 ...   и HEX вида  &#ff5555
+#  Плейсхолдеры: {target} {time} {seconds} {reason}
+#
+#  Два режима работы:
+#   • velocity.enabled: true  — сервер работает за Velocity. Отсчёт, боссбар, title и чат показывает прокси,
+#                               а этот плагин принимает команду перезагрузки. Секции bossbar / title / chat
+#                               и messages ниже в этом режиме НЕ используются.
+#   • velocity.enabled: false — автономный сервер. Команда /restart (/restarting, /перезагрузка) работает
+#                               прямо здесь и показывает отсчёт по настройкам ниже.
+# ============================================================
+
+# Имя ЭТОГО сервера — ровно как в velocity.toml, секция [servers] (регистр неважен).
+server-name: "CHANGE_ME"
+
+# Русское название сервера: подставляется в {target} в боссбаре и чате (например «Ванила», «Лобби»).
+display-name: "Сервер"
+
+velocity:
+  # Включить связь с Velocity. Выключите, если сервер работает сам по себе.
+  enabled: true
+
+  # Способ связи. ДОЛЖЕН совпадать с network.type в конфиге прокси:
+  #   PORT       — прямое соединение по порту
+  #   MYSQL      — через базу данных MySQL
+  #   MARIADB    — через базу данных MariaDB
+  #   POSTGRESQL — через базу данных PostgreSQL
+  connection-type: PORT
+
+  # Общий секрет — скопируйте network.secret из конфига прокси (нужен для любого способа связи).
+  secret: "CHANGE_ME"
+
+  # [PORT] Куда подключаться. Порт — тот, что указан в network.port на прокси (НЕ порт игроков).
+  socket:
+    host: "127.0.0.1"
+    port: 25599
+    # Как часто пробовать переподключиться, если связи нет (секунды)
+    reconnect-seconds: 5
+
+  # [MYSQL / MARIADB / POSTGRESQL] Та же база, что и на прокси.
+  database:
+    host: "127.0.0.1"
+    # MySQL/MariaDB — 3306, PostgreSQL — 5432
+    port: 3306
+    name: "restartcm"
+    user: "restartcm"
+    password: "password"
+    table-prefix: "restartcm_"
+    # Дополнительные параметры JDBC, например: "sslMode=disable" (необязательно)
+    params: ""
+    # Как часто бэкенд проверяет команды от прокси (мс)
+    poll-interval-ms: 1000
+    # Как часто бэкенд сообщает «я жив» (секунды)
+    heartbeat-seconds: 5
+    # Через сколько секунд пробовать подключиться заново после ошибки
+    reconnect-seconds: 5
+
+restart:
+  # Как перезагружать сервер:
+  #   SPIGOT — Bukkit.spigot().restart(): сервер запускается заново скриптом из spigot.yml
+  #            (settings.restart-script). Если скрипта нет — сервер просто остановится.
+  #   STOP   — обычная остановка (/stop). Подходит, если перезапуск делает панель/systemd/цикл в скрипте.
+  method: SPIGOT
+  # Сколько тиков подождать между отключением игроков и перезагрузкой (20 тиков = 1 с)
+  delay-ticks: 20
+  # Сообщение игрокам, которых отключает сервер при перезагрузке.
+  # За Velocity игрок после этого уйдёт на запасной сервер (список try в velocity.toml), если он есть.
+  kick-message: "&cСервер перезагружается\n&7{reason}"
+
+  # --- только для автономного режима (velocity.enabled: false) ---
+  default-time: 60
+  max-time: 3600
+  default-reason: "Плановая перезагрузка"
+
+# --- Дальше всё только для автономного режима (velocity.enabled: false) ---
+
+bossbar:
+  enabled: true
+  text: "&cПерезагрузка {target} через {time}"
+  # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
+  color: RED
+  # PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
+  overlay: PROGRESS
+
+# Значения времени — в тиках, 20 тиков = 1 секунда
+title:
+  enabled: true
+  fade-in: 5
+  stay: 50
+  fade-out: 10
+  # Когда показывать title (сколько секунд осталось). Плюс всегда в самом начале.
+  # На отметке 0 показываются final-title и final-subtitle.
+  show-at: [1800, 900, 600, 300, 180, 120, 60, 30, 15, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+  # Последние N секунд — title каждую секунду. 0 — отключить.
+  final-countdown: 0
+  title: ""
+  subtitle: "&cПерезагрузка через {time}"
+  final-title: ""
+  final-subtitle: "&cПерезагрузка"
+
+chat:
+  enabled: true
+  announce-at: [1800, 900, 600, 300, 180, 120, 60, 30, 15, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+  text: "&cПерезагрузка {target} через {time}"
+  cancelled: "&cПерезагрузка отменена"
+
+# Ответы на команды (автономный режим)
+messages:
+  prefix: "&8[&cRestartCM&8] &r"
+  usage:
+    - "&f/restart [время] [причина] &7— перезагрузить этот сервер с отсчётом"
+    - "&7  Время: &f30 &7(секунды), &f90s&7, &f5m&7, &f1h30m&7. По умолчанию: &f{default}"
+    - "&f/restart cancel &7— отменить отсчёт"
+    - "&f/restartcm [status|reload] &7— связь с Velocity и перезагрузка конфига"
+    - "&7Примеры: &f/restart 5m &8| &f/restart 2m Обновление"
+  velocity-managed: "&cЭтим сервером управляет Velocity — используйте &f/restart &cна прокси. Автономный режим: &fvelocity.enabled: false"
+  started: "&aЗапущена перезагрузка через &e{time}&a. Причина: &f{reason}"
+  already-running: "&cОтсчёт уже идёт. Отмена: &f/restart cancel"
+  time-too-long: "&cМаксимальное время отсчёта — &f{max}&c."
+  cancel-done: "&aОтсчёт отменён."
+  cancel-none: "&cАктивного отсчёта нет."
+  reload-done: "&aКонфиг перезагружен."

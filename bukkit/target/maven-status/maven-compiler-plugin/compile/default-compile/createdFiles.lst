@@ -1,0 +1,7 @@
+dev\nerix\restartcm\bukkit\RestartCMBukkit.class
+dev\nerix\restartcm\bukkit\Colors.class
+dev\nerix\restartcm\bukkit\ProxyClient.class
+dev\nerix\restartcm\bukkit\LinkClient.class
+dev\nerix\restartcm\bukkit\LocalRestart.class
+dev\nerix\restartcm\bukkit\RestartCommandRewriter.class
+dev\nerix\restartcm\bukkit\DbClient.class

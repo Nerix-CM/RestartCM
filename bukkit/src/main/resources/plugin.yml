@@ -1,0 +1,23 @@
+name: RestartCM
+main: dev.nerix.restartcm.bukkit.RestartCMBukkit
+version: '${project.version}'
+# api-version — это МИНИМУМ: один jar подходит и для 1.21.x, и для 26.x
+api-version: '1.21'
+authors: ['_Nerix']
+description: Перезагрузка серверов сети с обратным отсчётом (бэкенд-часть для Velocity, умеет работать и без него)
+
+commands:
+  restart:
+    description: Перезагрузка этого сервера с отсчётом (работает, когда Velocity отключён в конфиге)
+    usage: /<command> [время] [причина] | cancel
+    aliases: [restarting, перезагрузка]
+    permission: restartcm.use
+  restartcm:
+    description: Состояние связи RestartCM и перезагрузка конфига
+    usage: /<command> [status|reload]
+    permission: restartcm.use
+
+permissions:
+  restartcm.use:
+    description: Доступ к командам RestartCM на этом сервере
+    default: op

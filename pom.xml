@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>dev.nerix</groupId>
+    <artifactId>restartcm-parent</artifactId>
+    <version>1.1</version>
+    <packaging>pom</packaging>
+    <name>RestartCM Parent</name>
+
+    <modules>
+        <module>common</module>
+        <module>bukkit</module>
+        <module>velocity</module>
+        <module>plugin</module>
+    </modules>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Байткод плагина — Java 21: так он загрузится и на Paper/Spigot 1.21.x (Java 21), и на 26.x / Velocity 4 (Java 25). -->
+        <maven.compiler.release>21</maven.compiler.release>
+
+        <!-- Компилируем против НИЖНИХ версий API: плагин будет работать на них и на всех новее. -->
+        <paper.api.version>1.21-R0.1-SNAPSHOT</paper.api.version>
+        <velocity.api.version>4.1.0-SNAPSHOT</velocity.api.version>
+        <snakeyaml.version>2.3</snakeyaml.version>
+        <!-- JDBC-драйверы для связи через базу данных (шейдятся и релоцируются в итоговый jar) -->
+        <mariadb.version>3.5.1</mariadb.version>
+        <postgresql.version>42.7.4</postgresql.version>
+    </properties>
+
+    <repositories>
+        <repository>
+            <id>papermc</id>
+            <url>https://repo.papermc.io/repository/maven-public/</url>
+        </repository>
+    </repositories>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                    <configuration>
+                        <release>21</release>
+                        <encoding>UTF-8</encoding>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>3.3.1</version>
+                    <configuration>
+                        <encoding>UTF-8</encoding>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>3.4.2</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-shade-plugin</artifactId>
+                    <version>3.6.0</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
+        <plugins>
+            <!-- Понятная ошибка, если собираете не на JDK 25 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>enforce-build-env</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[25,)</version>
+                                    <message>RestartCM нужно собирать на JDK 25+ (API Velocity 4 скомпилирован под Java 25). Установите Amazon Corretto 25 и выберите его как JDK проекта и как JRE для Maven. Итоговый jar всё равно получится под Java 21.</message>
+                                </requireJavaVersion>
+                                <requireMavenVersion>
+                                    <version>[3.9.0,)</version>
+                                    <message>Нужен Maven 3.9.0 или новее.</message>
+                                </requireMavenVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
