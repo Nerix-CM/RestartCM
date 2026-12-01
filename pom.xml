@@ -72,7 +72,6 @@
         </pluginManagement>
 
         <plugins>
-            <!-- Понятная ошибка, если собираете не на JDK 25 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
